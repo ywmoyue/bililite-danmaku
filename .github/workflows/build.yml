@@ -1,0 +1,56 @@
+name: publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: windows-2022
+    permissions:
+      contents: read
+      id-token: write # NuGet Trusted Publishing 需要的 OIDC
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: 校验编译环境
+        shell: pwsh
+        run: |
+          $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Lib" -Directory | Select-Object -ExpandProperty Name
+          Write-Host "Windows SDK: $($sdk -join ', ')"
+          if ($sdk -notcontains '10.0.19041.0') { throw '缺少 Windows SDK 10.0.19041.0' }
+
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          if (-not $vs) { throw '未找到 Visual Studio' }
+          if (-not (Test-Path "$vs\MSBuild\Microsoft\WindowsXaml")) { throw "Visual Studio 缺少 UWP 工作负载：$vs" }
+          Write-Host "Visual Studio: $vs"
+
+      - name: 校验标签与包版本一致
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content ./src/Directory.Build.props)).Project.PropertyGroup.PackageVersion
+          $tag = '${{ github.ref_name }}' -replace '^[vV]', ''
+          if ($version -ne $tag) { throw "标签 ${{ github.ref_name }} 与 PackageVersion $version 不一致" }
+
+      - name: 编译并打包
+        shell: pwsh
+        run: ./src/pack.ps1
+
+      - name: NuGet 登录（OIDC 换临时 API Key）
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: muyan
+
+      - name: 推送 nuget.org
+        shell: pwsh
+        run: dotnet nuget push './packages/*.nupkg' --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup Label="Globals">
+    <WebView2EnableCsWinRTProjection>True</WebView2EnableCsWinRTProjection>
+  </PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>NSDanmaku.WinUI</RootNamespace>
+    <AssemblyName>NSDanmaku.WinUI</AssemblyName>
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <Version>$(NSDanmakuAssemblyVersion)</Version>
+    <!-- Win2D 在 AnyCPU 下的告警：本工程只产出库供打包，原生依赖由使用方通过 Win2D 包获得 -->
+    <NoWarn>$(NoWarn);WIN2D0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="Controls\Danmaku.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Graphics.Win2D" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Controls\Danmaku.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+</Project>

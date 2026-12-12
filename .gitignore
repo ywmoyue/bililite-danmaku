@@ -1,0 +1,32 @@
+## Visual Studio / MSBuild
+.vs/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+*.cache
+*.binlog
+
+## 打包产物
+packages/
+*.nupkg
+*.snupkg
+
+## UWP / WinUI
+AppPackages/
+BundleArtifacts/
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+*.appxupload
+*.cer
+*.pfx
+
+## 系统
+Thumbs.db
+desktop.ini
+.DS_Store

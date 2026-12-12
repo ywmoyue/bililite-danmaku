@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    仅用于打包：真正的元数据与文件清单都在 BiliLite.Danmaku.nuspec 里
+    （一个包里要同时放 4 套不同 TFM 的程序集，dotnet pack 无法从单个工程做到）。
+    由 src/pack.ps1 调用。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NuspecFile>$(MSBuildThisFileDirectory)BiliLite.Danmaku.nuspec</NuspecFile>
+    <NuspecBasePath>$(RepoRoot)</NuspecBasePath>
+    <NuspecProperties>version=$(PackageVersion)</NuspecProperties>
+    <PackageOutputPath>$(RepoRoot)\packages</PackageOutputPath>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);NU1507;NU5100;NU5128;NU5131;NU5030</NoWarn>
+  </PropertyGroup>
+</Project>

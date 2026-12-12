@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  仓库级公共属性。
+  本仓库整合了两个相互独立的第三方弹幕库（各自的原始仓库地址见 README.md），
+  但只发布一个 NuGet 包：包内同时放两个库 × UWP/WinUI3 共四套程序集。
+  两个库各自保留原来的程序集名与命名空间，所以它们的程序集版本仍分开维护，
+  只有 NuGet 包版本是全仓库唯一的一个。
+  src/pack.ps1 会把 PackageVersion 填进 nuspec 的 $version$ 占位符。
+-->
+<Project>
+  <PropertyGroup>
+    <!-- 仓库根目录（src 的上一级），nuspec 里的文件路径都以它为基准 -->
+    <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</RepoRoot>
+
+    <!-- 程序集版本：各个库独立，不受包版本影响 -->
+    <NSDanmakuAssemblyVersion>2.3.0</NSDanmakuAssemblyVersion>
+    <DanmakuFrostMasterAssemblyVersion>1.1.0</DanmakuFrostMasterAssemblyVersion>
+
+    <!-- NuGet 包版本：整仓库只有 BiliLite.Danmaku 一个包 -->
+    <PackageVersion>1.0.0</PackageVersion><!--NuGetVersion-->
+
+    <Product>Danmaku Kernel</Product>
+    <Company>muyan</Company>
+    <Copyright>Copyright (c) cotaku, xiaoyaocz, muyan</Copyright>
+    <Authors>xiaoyaocz,cotaku,muyan</Authors>
+    <RepositoryUrl>https://github.com/ywmoyue/bililite-danmaku</RepositoryUrl>
+    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+    <PackageTags>danmaku;danmu;uwp;winui3;winui</PackageTags>
+    <PackageReadmeFile>NUGET.md</PackageReadmeFile>
+
+    <!-- NU1507：本机 NuGet 配置里有多个包源时，中央包管理会提示需要源映射，与工程本身无关 -->
+    <NoWarn>$(NoWarn);NU1507</NoWarn>
+  </PropertyGroup>
+</Project>

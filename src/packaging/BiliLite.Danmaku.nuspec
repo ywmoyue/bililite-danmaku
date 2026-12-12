@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  BiliLite.Danmaku：整仓库只发布这一个 NuGet 包，包内同时包含
+    - NSDanmaku            （UWP）      NSDanmaku.dll，命名空间 NSDanmaku.Controls
+    - NSDanmaku.WinUI      （WinUI3）   NSDanmaku.WinUI.dll，命名空间 NSDanmaku.WinUI.Controls
+    - DanmakuFrostMaster   （UWP）      DanmakuFrostMaster.dll，命名空间 Atelier39
+    - DanmakuFrostMaster.WinUI（WinUI3）DanmakuFrostMaster.WinUI.dll，命名空间 Atelier39
+  两个库各自保留原来的程序集名与命名空间，使用方代码不需要知道它们被合进了一个包。
+
+  资源布局：
+    * UWP 侧 NSDanmaku 带 XAML 与 XAML 类型信息，编译期必须走 ref/uap10.0
+      （NuGet 只要发现某 TFM 有 ref 目录，就只把 ref 里的程序集当作编译期引用，
+       lib 里的程序集只在运行时可见）。所以 DanmakuFrostMaster.dll 也必须放一份到 ref/uap10.0，
+       lib/uap10.0 里那份只作为运行时资产。
+    * 运行时程序集：两个库都用 AnyCPU 版本的库，放在 lib/uap10.0（不经 runtimes/ 分发）。
+    * WinUI3 侧两个程序集都放 lib/net8.0-windows10.0.19041.0，随 .pri 一起。
+
+  $version$ 由 src/pack.ps1 从 src/Directory.Build.props 的 PackageVersion 填入。
+-->
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>BiliLite.Danmaku</id>
+    <version>$version$</version>
+    <title>BiliLite Danmaku</title>
+    <authors>xiaoyaocz,cotaku,muyan</authors>
+    <owners>muyan</owners>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectUrl>https://github.com/ywmoyue/bililite-danmaku</projectUrl>
+    <repository type="git" url="https://github.com/ywmoyue/bililite-danmaku" />
+    <readme>NUGET.md</readme>
+    <description>一个 NuGet 包同时提供两个弹幕库的 UWP 与 WinUI3 程序集，使用方按工程目标框架自动选取。
+
+UWP（uap10.0）
+  NSDanmaku.dll            —— NSDanmaku（XAML 命名空间 using:NSDanmaku.Controls）
+  DanmakuFrostMaster.dll   —— 寒霜弹幕使（namespace Atelier39）
+WinUI3（net8.0-windows10.0.19041.0）
+  NSDanmaku.WinUI.dll           —— NSDanmaku（XAML 命名空间 using:NSDanmaku.WinUI.Controls）
+  DanmakuFrostMaster.WinUI.dll  —— 寒霜弹幕使（namespace Atelier39）
+
+两个库各自保留原来的程序集名与命名空间，包只是把它们放在一起发布。
+
+原始仓库：
+  NSDanmaku          https://github.com/xiaoyaocz/NSDanmaku （原作者 xiaoyaocz；上游未附授权文件）
+  DanmakuFrostMaster https://github.com/cotaku/DanmakuFrostMaster （原作者 cotaku，MIT）
+整合后的仓库：https://github.com/ywmoyue/bililite-danmaku</description>
+    <copyright>Copyright (c) cotaku, xiaoyaocz, muyan</copyright>
+    <tags>UWP WinUI3 WinUI Danmaku danmu 弹幕 NSDanmaku FrostMaster</tags>
+    <dependencies>
+      <group targetFramework="uap10.0">
+        <dependency id="Newtonsoft.Json" version="13.0.1" />
+        <dependency id="Win2D.uwp" version="1.26.0" />
+      </group>
+      <group targetFramework="net8.0-windows10.0.19041.0">
+        <dependency id="Microsoft.Graphics.Win2D" version="1.3.2" />
+        <dependency id="Microsoft.WindowsAppSDK" version="1.8.251003001" />
+        <dependency id="Newtonsoft.Json" version="13.0.1" />
+      </group>
+    </dependencies>
+  </metadata>
+  <files>
+    <!-- ===== UWP：编译期引用（ref 里的程序集才会参与编译）===== -->
+    <file src="src/NSDanmaku/bin/Release/NSDanmaku.dll" target="ref/uap10.0" />
+    <file src="src/NSDanmaku/bin/Release/NSDanmaku.pri" target="ref/uap10.0" />
+    <file src="src/NSDanmaku/bin/Release/NSDanmaku/NSDanmaku.xr.xml" target="ref/uap10.0/NSDanmaku" />
+    <file src="src/DanmakuFrostMaster/bin/Release/DanmakuFrostMaster.dll" target="ref/uap10.0" />
+
+    <!-- ===== UWP：NSDanmaku 的 XAML 源文件（随控件一起给到使用方）===== -->
+    <file src="src/NSDanmaku/bin/Release/NSDanmaku/Controls/Danmaku.xaml" target="lib/uap10.0/Controls" />
+    <file src="src/NSDanmaku/bin/Release/NSDanmaku/Controls/TantanDialog.xaml" target="lib/uap10.0/Controls" />
+
+    <!-- ===== UWP：运行时程序集（不放 runtimes/：NSDanmaku 用 AnyCPU 库即可通吃各架构，
+         一旦包里出现 runtimes/，NuGet 在 RID 目标下就只从 runtimes 取运行时资产，反而容易漏程序集）===== -->
+    <file src="src/NSDanmaku/bin/Release/NSDanmaku.dll" target="lib/uap10.0" />
+    <file src="src/NSDanmaku/bin/Release/NSDanmaku.pdb" target="lib/uap10.0" />
+    <file src="src/NSDanmaku/bin/Release/NSDanmaku.pri" target="lib/uap10.0" />
+    <file src="src/DanmakuFrostMaster/bin/Release/DanmakuFrostMaster.dll" target="lib/uap10.0" />
+    <file src="src/DanmakuFrostMaster/bin/Release/DanmakuFrostMaster.pdb" target="lib/uap10.0" />
+    <file src="src/DanmakuFrostMaster/bin/Release/DanmakuFrostMaster.pri" target="lib/uap10.0" />
+    <!-- ===== WinUI3 ===== -->
+    <file src="src/NSDanmaku.WinUI/bin/Release/net8.0-windows10.0.19041.0/NSDanmaku.WinUI.dll" target="lib/net8.0-windows10.0.19041.0" />
+    <file src="src/NSDanmaku.WinUI/bin/Release/net8.0-windows10.0.19041.0/NSDanmaku.WinUI.pdb" target="lib/net8.0-windows10.0.19041.0" />
+    <file src="src/NSDanmaku.WinUI/bin/Release/net8.0-windows10.0.19041.0/NSDanmaku.WinUI.pri" target="lib/net8.0-windows10.0.19041.0" />
+    <file src="src/NSDanmaku.WinUI/bin/Release/net8.0-windows10.0.19041.0/NSDanmaku.WinUI/Controls/Danmaku.xaml" target="lib/net8.0-windows10.0.19041.0/NSDanmaku.WinUI/Controls" />
+    <file src="src/DanmakuFrostMaster.WinUI/bin/Release/net8.0-windows10.0.19041.0/DanmakuFrostMaster.WinUI.dll" target="lib/net8.0-windows10.0.19041.0" />
+    <file src="src/DanmakuFrostMaster.WinUI/bin/Release/net8.0-windows10.0.19041.0/DanmakuFrostMaster.WinUI.pdb" target="lib/net8.0-windows10.0.19041.0" />
+    <file src="src/DanmakuFrostMaster.WinUI/bin/Release/net8.0-windows10.0.19041.0/DanmakuFrostMaster.WinUI.pri" target="lib/net8.0-windows10.0.19041.0" />
+
+    <!-- ===== 包根部的说明与授权 ===== -->
+    <file src="src/NUGET.md" />
+    <file src="LICENSE" />
+  </files>
+</package>
