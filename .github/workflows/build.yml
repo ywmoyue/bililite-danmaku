@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+      - '[0-9]*'
 
 permissions:
   contents: read
@@ -34,16 +35,17 @@ jobs:
           if (-not (Test-Path "$vs\MSBuild\Microsoft\WindowsXaml")) { throw "Visual Studio 缺少 UWP 工作负载：$vs" }
           Write-Host "Visual Studio: $vs"
 
-      - name: 校验标签与包版本一致
+      - name: 取标签作为包版本
         shell: pwsh
         run: |
-          $version = ([xml](Get-Content ./src/Directory.Build.props)).Project.PropertyGroup.PackageVersion
-          $tag = '${{ github.ref_name }}' -replace '^[vV]', ''
-          if ($version -ne $tag) { throw "标签 ${{ github.ref_name }} 与 PackageVersion $version 不一致" }
+          $version = '${{ github.ref_name }}' -replace '^[vV]', ''
+          if ($version -notmatch '^\d+\.\d+\.\d+') { throw "标签不是版本号：${{ github.ref_name }}" }
+          "PKG_VERSION=$version" >> $env:GITHUB_ENV
+          Write-Host "包版本：$version"
 
       - name: 编译并打包
         shell: pwsh
-        run: ./src/pack.ps1
+        run: ./src/pack.ps1 -PackageVersion $env:PKG_VERSION
 
       - name: NuGet 登录（OIDC 换临时 API Key）
         id: login
@@ -53,4 +55,11 @@ jobs:
 
       - name: 推送 nuget.org
         shell: pwsh
-        run: dotnet nuget push './packages/*.nupkg' --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: |
+          $packages = @(Get-ChildItem ./packages -Filter *.nupkg)
+          if ($packages.Count -eq 0) { throw 'packages 目录下没有 nupkg' }
+          foreach ($package in $packages) {
+            Write-Host "推送 $($package.Name)"
+            dotnet nuget push $package.FullName --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+            if ($LASTEXITCODE -ne 0) { throw "推送失败：$($package.Name)" }
+          }

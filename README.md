@@ -41,7 +41,6 @@ pwsh -File .\src\build.ps1   # 编译四个工程
 pwsh -File .\src\pack.ps1    # 编译并打包到 packages/
 ```
 
-包版本在 [`src/Directory.Build.props`](src/Directory.Build.props) 的 `PackageVersion` 中维护。
 
 ### 开源许可
 

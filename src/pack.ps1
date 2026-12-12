@@ -12,13 +12,20 @@
 .PARAMETER Configuration
     编译配置，默认 Release。
 
+.PARAMETER PackageVersion
+    指定包版本，覆盖 Directory.Build.props 里的 PackageVersion（CI 用 tag 名传入）。
+
 .EXAMPLE
     pwsh -File .\pack.ps1
+
+.EXAMPLE
+    pwsh -File .\pack.ps1 -NoBuild -PackageVersion 0.1.0
 #>
 [CmdletBinding()]
 param(
     [switch]$NoBuild,
-    [string]$Configuration = 'Release'
+    [string]$Configuration = 'Release',
+    [string]$PackageVersion
 )
 
 $ErrorActionPreference = 'Stop'
@@ -31,10 +38,12 @@ if (-not $NoBuild) {
 }
 
 $props = [xml](Get-Content (Join-Path $srcDir 'Directory.Build.props'))
-$packageVersion = $props.Project.PropertyGroup.PackageVersion
+if (-not $PackageVersion) {
+    $PackageVersion = $props.Project.PropertyGroup.PackageVersion
+}
 $nsAssemblyVersion = $props.Project.PropertyGroup.NSDanmakuAssemblyVersion
 $frostAssemblyVersion = $props.Project.PropertyGroup.DanmakuFrostMasterAssemblyVersion
-Write-Host "包 BiliLite.Danmaku = $packageVersion（程序集：NSDanmaku $nsAssemblyVersion / DanmakuFrostMaster $frostAssemblyVersion）" -ForegroundColor Cyan
+Write-Host "包 BiliLite.Danmaku = $PackageVersion（程序集：NSDanmaku $nsAssemblyVersion / DanmakuFrostMaster $frostAssemblyVersion）" -ForegroundColor Cyan
 
 $required = @(
     'NSDanmaku/bin/Release/NSDanmaku.dll',
@@ -54,7 +63,7 @@ if ($missing) {
 
 $project = Join-Path $srcDir 'packaging\BiliLite.Danmaku.pack.csproj'
 Write-Host '[pack] BiliLite.Danmaku' -ForegroundColor Cyan
-dotnet pack $project -c $Configuration --nologo
+dotnet pack $project -c $Configuration --nologo "-p:PackageVersion=$PackageVersion"
 if ($LASTEXITCODE -ne 0) { throw "打包失败：$project" }
 
 Write-Host ''
