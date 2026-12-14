@@ -67,4 +67,10 @@ Invoke-MSBuild -Project (Join-Path $srcDir 'NSDanmaku\NSDanmaku.csproj') -Platfo
 # WinUI3
 Invoke-MSBuild -Project (Join-Path $srcDir 'NSDanmaku.WinUI\NSDanmaku.WinUI.csproj') -Platform 'AnyCPU'
 
+# ---------- DanmakuDirectX（派生自 Richasy/danmaku-kernel，两个平台共用一份源码） ----------
+# UWP
+Invoke-MSBuild -Project (Join-Path $srcDir 'DanmakuDirectX\DanmakuDirectX.csproj') -Platform 'AnyCPU'
+# WinUI3
+Invoke-MSBuild -Project (Join-Path $srcDir 'DanmakuDirectX.WinUI\DanmakuDirectX.WinUI.csproj') -Platform 'AnyCPU'
+
 Write-Host '全部工程编译完成。' -ForegroundColor Green

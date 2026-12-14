@@ -20,5 +20,15 @@
 
     <!-- 两个平台共用 -->
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.1" />
+
+    <!--
+      DirectX 引擎（DanmakuDirectX / DanmakuDirectX.WinUI）。
+      SharpDX 4.2.0 同时提供 netstandard1.1 与 uap10.0 资产，两个平台共用同一套封装；
+      4.2.0 是最后一个支持 UWP 的版本，不要再升。
+    -->
+    <PackageVersion Include="SharpDX" Version="4.2.0" />
+    <PackageVersion Include="SharpDX.Direct2D1" Version="4.2.0" />
+    <PackageVersion Include="SharpDX.Direct3D11" Version="4.2.0" />
+    <PackageVersion Include="SharpDX.DXGI" Version="4.2.0" />
   </ItemGroup>
 </Project>

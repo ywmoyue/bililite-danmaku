@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    DirectX 弹幕引擎（WinUI3 版）。
+    与 UWP 版（..\DanmakuDirectX\DanmakuDirectX.csproj）共用同一份源码：
+    Shared 目录通过 Compile Include 链接进来，平台差异由 WINDOWS_UWP 宏切换。
+    SharpDX 4.2.0 同时带 netstandard1.1 与 uap10.0 资产，因此两个平台可以用同一套 DirectX 封装。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>DanmakuDirectX</RootNamespace>
+    <AssemblyName>DanmakuDirectX.WinUI</AssemblyName>
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <!-- 与 UWP 工程保持同一语言版本，避免共享源码用到 UWP 侧不支持的新语法 -->
+    <LangVersion>10.0</LangVersion>
+    <Version>$(DanmakuDirectXAssemblyVersion)</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\DanmakuDirectX.Shared\**\*.cs" Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="SharpDX" />
+    <PackageReference Include="SharpDX.Direct2D1" />
+    <PackageReference Include="SharpDX.Direct3D11" />
+    <PackageReference Include="SharpDX.DXGI" />
+  </ItemGroup>
+</Project>

@@ -43,7 +43,8 @@ if (-not $PackageVersion) {
 }
 $nsAssemblyVersion = $props.Project.PropertyGroup.NSDanmakuAssemblyVersion
 $frostAssemblyVersion = $props.Project.PropertyGroup.DanmakuFrostMasterAssemblyVersion
-Write-Host "包 BiliLite.Danmaku = $PackageVersion（程序集：NSDanmaku $nsAssemblyVersion / DanmakuFrostMaster $frostAssemblyVersion）" -ForegroundColor Cyan
+$directxAssemblyVersion = $props.Project.PropertyGroup.DanmakuDirectXAssemblyVersion
+Write-Host "包 BiliLite.Danmaku = $PackageVersion（程序集：NSDanmaku $nsAssemblyVersion / DanmakuFrostMaster $frostAssemblyVersion / DanmakuDirectX $directxAssemblyVersion）" -ForegroundColor Cyan
 
 $required = @(
     'NSDanmaku/bin/Release/NSDanmaku.dll',
@@ -54,7 +55,9 @@ $required = @(
     'NSDanmaku.WinUI/bin/Release/net8.0-windows10.0.19041.0/NSDanmaku.WinUI.pri',
     'DanmakuFrostMaster/bin/Release/DanmakuFrostMaster.dll',
     'DanmakuFrostMaster.WinUI/bin/Release/net8.0-windows10.0.19041.0/DanmakuFrostMaster.WinUI.dll',
-    'DanmakuFrostMaster.WinUI/bin/Release/net8.0-windows10.0.19041.0/DanmakuFrostMaster.WinUI.pri'
+    'DanmakuFrostMaster.WinUI/bin/Release/net8.0-windows10.0.19041.0/DanmakuFrostMaster.WinUI.pri',
+    'DanmakuDirectX/bin/Release/DanmakuDirectX.dll',
+    'DanmakuDirectX.WinUI/bin/Release/net8.0-windows10.0.19041.0/DanmakuDirectX.WinUI.dll'
 )
 $missing = $required | Where-Object { -not (Test-Path (Join-Path $srcDir $_)) }
 if ($missing) {

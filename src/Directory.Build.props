@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   仓库级公共属性。
-  本仓库整合了两个相互独立的第三方弹幕库（各自的原始仓库地址见 README.md），
-  但只发布一个 NuGet 包：包内同时放两个库 × UWP/WinUI3 共四套程序集。
-  两个库各自保留原来的程序集名与命名空间，所以它们的程序集版本仍分开维护，
+  本仓库整合了两个相互独立的第三方弹幕库（各自的原始仓库地址见 README.md）和一个派生自
+  Richasy/danmaku-kernel 的 DirectX 弹幕引擎，但只发布一个 NuGet 包：包内同时放三个库 × UWP/WinUI3 共六套程序集。
+  三个库各自保留原来的程序集名与命名空间，所以它们的程序集版本仍分开维护，
   只有 NuGet 包版本是全仓库唯一的一个。
   src/pack.ps1 会把 PackageVersion 填进 nuspec 的 $version$ 占位符。
 -->
@@ -15,9 +15,11 @@
     <!-- 程序集版本：各个库独立，不受包版本影响 -->
     <NSDanmakuAssemblyVersion>2.3.0</NSDanmakuAssemblyVersion>
     <DanmakuFrostMasterAssemblyVersion>1.1.0</DanmakuFrostMasterAssemblyVersion>
+    <!-- 派生自 Richasy/danmaku-kernel 的 DirectX 引擎（图形栈与线程模型为双平台重写） -->
+    <DanmakuDirectXAssemblyVersion>1.0.0</DanmakuDirectXAssemblyVersion>
 
     <!-- NuGet 包版本：整仓库只有 BiliLite.Danmaku 一个包 -->
-    <PackageVersion>1.0.0</PackageVersion><!--NuGetVersion-->
+    <PackageVersion>1.0.4</PackageVersion><!--NuGetVersion-->
 
     <Product>Danmaku Kernel</Product>
     <Company>muyan</Company>
